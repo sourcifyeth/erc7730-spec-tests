@@ -30,7 +30,7 @@ jobs:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
         with:
           repository: sourcifyeth/clear-signing-test-runner
-          ref: dae3cdabd0eab26173d7f7a31a2ca7e75bf07daf # v0.2.2 main @ 2026-08-06
+          ref: 217e411e9999e4c3ccff277973c85208c5e93dc6 # v0.4.2 main @ 2026-12-10
           path: runner
           persist-credentials: false
       - uses: actions/setup-node@48b55a011bda9f5d6aeb4c2d9c7362e8dae4041e # v6
@@ -57,7 +57,7 @@ jobs:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
         with:
           repository: llbartekll/clear-signing
-          ref: dc158b13b13a325f378577453ae3d3d6aef3ab2d # main @ 2026-09-25
+          ref: a50e349ac2cce2c2b4e3e84247edd5f62dd53846 # main @ 2026-11-26
           path: runner
           persist-credentials: false
       - uses: dtolnay/rust-toolchain@29eef336d9b2848a0b548edc03f92a220660cdb8 # stable
@@ -92,7 +92,10 @@ jobs:
           path: results
       - name: Flatten artifact directories
         run: |
+          shopt -s nullglob
           for d in results/results-*; do mv "$d" "results/${d#results/results-}"; done
+          # A job that failed has no artifact. The empty directory makes each of its cases an error in the report.
+          mkdir -p results/sourcify results/rust
           ls results
       - name: Checkout the reports branch
         uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
