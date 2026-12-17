@@ -75,9 +75,50 @@ jobs:
           path: results/rust
           if-no-files-found: error
 
+  devices:
+    name: Run the ${{ matrix.name }} emulator
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - id: trezor
+            name: Trezor
+            # main @ 2026-12-17
+            image: ghcr.io/sourcifyeth/trezor-clear-signing-test-runner@sha256:8bad845044c4a98b0d14719c3c919c22eae4954ec6c59ecf33b53b4722262be7
+          - id: ledger
+            name: Ledger
+            # main @ 2026-12-17
+            image: ghcr.io/sourcifyeth/ledger-clear-signing-test-runner@sha256:d8bc320b2db1ba4995a4a29086499f85a44f4127ed32ebff5679858da5dc6771
+    env:
+      ID: ${{ matrix.id }}
+      IMAGE: ${{ matrix.image }}
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@48b55a011bda9f5d6aeb4c2d9c7362e8dae4041e # v6
+        with:
+          node-version: '22'
+      - name: Pull the image
+        run: docker pull --quiet "$IMAGE"
+      - name: Run the suite
+        run: |
+          node tools/run-suite.mjs --out "results/$ID" --cmd "docker run --rm --network none --user $(id -u):$(id -g) -v '$PWD:$PWD' $IMAGE run {file} --output {out} --screens '$PWD/screens'"
+      - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5
+        with:
+          name: results-${{ matrix.id }}
+          path: results/${{ matrix.id }}
+          if-no-files-found: error
+      - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5
+        with:
+          name: screens-${{ matrix.id }}
+          path: screens
+          if-no-files-found: warn
+
   report:
     name: Build and publish the report
-    needs: [sourcify, rust]
+    needs: [sourcify, rust, devices]
     if: always() && !cancelled()
     runs-on: ubuntu-latest
     permissions:

@@ -82,10 +82,14 @@ Expected values are the strings a wallet shows. [`docs/rendering-conventions.md`
 
 ## Running the suite
 
-The suite has no runner. An implementation writes one. The runner reads a test file, renders every case, and writes a `results.json` as described in [`docs/results-format.md`](docs/results-format.md). Two runners exist today and already read this format:
+The suite has no runner. An implementation writes one. The runner reads a test file, renders every case, and writes a `results.json` as described in [`docs/results-format.md`](docs/results-format.md). Four runners exist today and already read this format:
 
 - [`sourcifyeth/clear-signing-test-runner`](https://github.com/sourcifyeth/clear-signing-test-runner) for `@ethereum-sourcify/clear-signing` (TypeScript)
 - `cs-test` in [`llbartekll/clear-signing`](https://github.com/llbartekll/clear-signing) (Rust)
+- [`sourcifyeth/trezor-clear-signing-test-runner`](https://github.com/sourcifyeth/trezor-clear-signing-test-runner) for the Trezor firmware, on the Trezor emulator
+- [`sourcifyeth/ledger-clear-signing-test-runner`](https://github.com/sourcifyeth/ledger-clear-signing-test-runner) for the Ledger Ethereum app, on the Ledger emulator
+
+The two device runners read the text from the screens of the device. They accept some differences in the form of a value, see [Device runners](docs/results-format.md#device-runners).
 
 Run one file:
 
@@ -107,6 +111,14 @@ To build a report locally:
 node tools/run-suite.mjs --out results/sourcify --cmd 'node ../clear-signing-test-runner/dist/cli.js {file} --output {out}'
 node tools/build-report.mjs --results results --out report
 ```
+
+The device runners need only Docker. This command runs the Ledger. For the Trezor, write `trezor` in place of `ledger`:
+
+```sh
+node tools/run-suite.mjs --out results/ledger --cmd "docker run --rm --network none --user $(id -u):$(id -g) -v '$PWD:$PWD' ghcr.io/sourcifyeth/ledger-clear-signing-test-runner run {file} --output {out} --screens '$PWD/screens'"
+```
+
+In the workflow, the screens are in the artifacts `screens-trezor` and `screens-ledger`. They are not part of the report.
 
 ## Versioning and releases
 
