@@ -136,7 +136,7 @@ jobs:
           shopt -s nullglob
           for d in results/results-*; do mv "$d" "results/${d#results/results-}"; done
           # A job that failed has no artifact. The empty directory makes each of its cases an error in the report.
-          mkdir -p results/sourcify results/rust
+          mkdir -p results/sourcify results/rust results/trezor results/ledger
           ls results
       - name: Checkout the reports branch
         uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
