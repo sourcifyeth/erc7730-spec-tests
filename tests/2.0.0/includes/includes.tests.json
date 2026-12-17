@@ -118,7 +118,7 @@
     },
     {
       "id": "includes/context-from-including-file-binds-included-formats",
-      "description": "the deployments of the including file bind the formats of the included file, and the owner comes through two levels of includes",
+      "description": "the included formats apply only to the deployments of the including file, so a chain outside of them does not match",
       "spec": {
         "section": "Common concepts > Organizing files",
         "quote": "A wallet using an ERC-7730 file including another file SHOULD merge those files into a single reference file."
