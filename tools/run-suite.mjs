@@ -11,7 +11,7 @@
 // A runner that exits non-zero or writes no file does not stop the loop; the
 // missing file is reported by build-report as an error on every case of that file.
 
-import { readdirSync, statSync, mkdirSync, existsSync, writeFileSync } from 'node:fs';
+import { readdirSync, statSync, mkdirSync, existsSync, rmSync, writeFileSync } from 'node:fs';
 import { join, relative, resolve, dirname } from 'node:path';
 import { spawnSync } from 'node:child_process';
 
@@ -44,8 +44,12 @@ for (const file of walk(join(root, 'tests'))) {
   const key = rel.replace(/\//g, '__');
   const outFile = resolve(out, key);
   const descriptors = join(root, 'tests', rel.split('/')[0], 'descriptors');
-  const command = cmd.replace('{file}', file).replace('{out}', outFile).replace('{descriptors}', descriptors);
-  const r = spawnSync(command, { shell: true, stdio: ['ignore', 'pipe', 'pipe'], encoding: 'utf8' });
+  const values = { file, out: outFile, descriptors };
+  const command = cmd.replace(/\{(file|out|descriptors)\}/g, (_, name) => values[name]);
+  // Remove the files of an earlier run, so that they do not hide the result of this run.
+  rmSync(outFile, { force: true });
+  rmSync(outFile + '.missing', { force: true });
+  const r = spawnSync(command, { shell: true, stdio: ['ignore', 'pipe', 'pipe'], encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
   ran++;
   if (!existsSync(outFile)) {
     missing++;
