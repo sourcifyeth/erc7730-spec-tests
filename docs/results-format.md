@@ -57,3 +57,9 @@ A runner reads one test file, renders every case with the implementation under t
 ## Comparison rules
 
 Compared as JSON values after one normalisation: `fields[].value` strings are compared exactly, with no trimming and no case folding. [`rendering-conventions.md`](rendering-conventions.md) fixes the string form so that exact comparison is fair.
+
+### Device runners
+
+The Trezor and Ledger runners read the values from the screens. A device does not always use the string form of [`rendering-conventions.md`](rendering-conventions.md), so these runners do not compare exactly. They accept a value in another form, for example another date form, a name for a known address, or the start of a value that the device cuts. They write an entry in `warnings` for each difference of this type. A value that is different is a `fail`.
+
+The README of each runner lists the accepted differences. Do not compare the pass rate of a device directly with the pass rate of a library.
