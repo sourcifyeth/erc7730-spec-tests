@@ -155,7 +155,7 @@
       "description": "value equal to the threshold renders the default message Unlimited with the ticker",
       "spec": {
         "section": "Field formats > Integer formats > tokenAmount",
-        "quote": "message to display when the field value is greater than or equal to threshold. Optional, defaults to \"Unlimited\""
+        "quote": "Unlimited DAI: Field value = 0xFFFFFFFF, token = 0x6B17...1d0F (DAI, 6 decimals), threshold \"0xFFFFFFFF\""
       },
       "call": {
         "chainId": 1,
@@ -187,7 +187,7 @@
       "description": "value above the threshold renders the default message",
       "spec": {
         "section": "Field formats > Integer formats > tokenAmount",
-        "quote": "If value is greater than or equal to the optional threshold, display message with ticker instead."
+        "quote": "If value is above optional threshold, display instead message with ticker."
       },
       "call": {
         "chainId": 1,
@@ -219,7 +219,7 @@
       "description": "value one below the threshold renders as an amount",
       "spec": {
         "section": "Field formats > Integer formats > tokenAmount",
-        "quote": "If value is greater than or equal to the optional threshold, display message with ticker instead."
+        "quote": "If value is above optional threshold, display instead message with ticker."
       },
       "call": {
         "chainId": 1,

@@ -72,7 +72,7 @@
       "description": "raw on address renders the ERC-55 checksum form whatever the case of the input",
       "spec": {
         "section": "Field formats > Address > raw",
-        "quote": "Display address as an ERC-55 formatted string. Truncation is device dependent"
+        "quote": "Display address as an EIP-55 formatted string. Truncation is device dependent"
       },
       "call": {
         "chainId": 1,
