@@ -47,7 +47,7 @@ Status key: **done** = cases exist and pass `npm run check`; **planned** = not w
 | `interoperableAddressName` | Field formats > Interoperable addresses | | 2 (spec example, with `sources`) | 0 | planned |
 | `calldata` `calleePath`, nested descriptor found | Embedded Calldata; Field formats > calldata | | 3 | 20 | planned |
 | `calldata` `callee`, `selector`/`selectorPath`, `amountPath` → `@.value`, `spenderPath` → `@.from` | Field formats > calldata | | 5 | 0–6 | planned |
-| `calldata` `chainIdPath` / `chainId` | Field formats > calldata | | 1 | 0 | planned |
+| `calldata` `chainIdPath` | Field formats > calldata | | | 0 | spec issue: in the text, not in the 2.0.0 schema |
 | `calldata` no descriptor found | Field formats > calldata | | 1 | | open (MAY) |
 | `encryption` `fallbackLabel` when decryption unavailable | Field format specification > encryption | | 2 | 1 | planned (SHOULD; `optional/`) |
 
@@ -150,7 +150,7 @@ Status key: **done** = cases exist and pass `npm run check`; **planned** = not w
 ## Spec issues to file
 
 1. `metadata.maps` is described in the text (with two example files in the assets) but the 2.0.0 and 2.1.0 schemas do not list `maps` under `metadata`; the `$metadata/maps` definition exists and nothing references it. A descriptor with maps fails schema validation.
-2. Resolved in ERCs commit `00bdbc95` (2026-10-29): `calldataParameters` in the schema now has `chainId` and `chainIdPath`.
+2. The `calldata` parameter table lists `chainIdPath` / `chainId`; `calldataParameters` in the schema has neither.
 3. The embedded-calldata examples use `required` and `excluded` keys on a format; no schema defines them.
 4. The minimal contract examples use `"format": "number"` and `"format": "bytes32"`, which are not format names, and `recipients[0]` without the dot that the path rules require.
 5. The `date` table shows `2024-02-29T08:27:12` while every deployed implementation renders `2026-03-19 12:11:19Z`; the `nftName` table shows a two-line form that no implementation produces. The spec should either fix the form or say that the form is wallet-specific, in which case the suite compares a structured value instead of the string.
