@@ -141,7 +141,7 @@ Status key: **done** = cases exist and pass `npm run check`; **planned** = not w
 | | Done | Planned | Open | Optional | Spec issue |
 |---|---|---|---|---|---|
 | 2.1.0 | 10 | 1 | 0 | 0 | 0 |
-| 2.0.0 | 100 | 8 | 5 | 8 | 5 |
+| 2.0.0 | 100 | 9 | 5 | 8 | 4 |
 
 Planned 2.0.0 cases left: `nativeCurrencyAddress` plain string, `interoperableAddressName` with `sources`, `calldata` `selectorPath`, EIP-712 `@.from` and `@.chainId`, `visible: never` placeholder (validation), `encryption` fallback (2, optional). Planned 2.1.0 case left: deprecated major 1 (validation).
 
