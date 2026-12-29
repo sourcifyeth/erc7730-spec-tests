@@ -1,6 +1,7 @@
 {
   "$schema": "../../../schema/erc7730-tests.schema.json",
-  "specVersion": "2.0.0",
+  "$comment": "The 2.0.0 text says that metadata.owner is mandatory. The text for 2.1.0 says that all keys are optional, so the case is in this folder.",
+  "specVersion": "2.1.0",
   "descriptor": "../descriptors/no-owner.json",
   "tests": [
     {

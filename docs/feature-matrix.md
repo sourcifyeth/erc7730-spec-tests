@@ -2,7 +2,7 @@
 
 Every behaviour the ERC-7730 text requires, and the cases that cover it. One row per behaviour. The `Cases` column lists case ids that exist; `Planned` is the number still to write. `Registry` is how many of the 1,000-odd registry descriptors use the feature as of 2026-10-08: a zero there means no implementation has been exercised on it by registry tests, so the suite is the only coverage.
 
-The spec text used is the ERC at commit `2528d6a` for 2.0.0 and `master` (2026-10-08) for 2.1.0. Section names are the headings of `ERCS/erc-7730.md`.
+The spec text used is the ERC at the commit that its "Released versions" table names: `2528d6a` for 2.0.0. The table has no commit for 2.1.0 yet, so 2.1.0 uses the text at `00bdbc95` (2026-10-29), the last commit that changed the 2.1.0 schema file. The schema files are the current exact-version files of the ERC. A case whose behaviour is only in the later text is in the 2.1.0 folder. Section names are the headings of `ERCS/erc-7730.md`.
 
 Status key: **done** = cases exist and pass `npm run check`; **planned** = not written; **open** = blocked on a rendering convention (see [`rendering-conventions.md`](rendering-conventions.md)); **spec issue** = the text and the schema disagree, so the behaviour cannot be required until the spec is fixed.
 
@@ -11,6 +11,10 @@ Status key: **done** = cases exist and pass `npm run check`; **planned** = not w
 | Behaviour | Spec section | Cases | Planned | Status |
 |---|---|---|---|---|
 | `amount` with `threshold`: value ≥ threshold shows `message`, default `All` | Field formats > amount | `formats/amount/threshold/*` (5) | 0 | done |
+| absent `owner` (mandatory in the 2.0.0 text, optional in this text) | Metadata section > owner | `metadata/owner/absent` | 0 | done |
+| `$schema` with a MAJOR the wallet does not implement → invalid | Versioning | `validation/schema-version/major-not-implemented` | 1 (deprecated major 1) | done (validation) |
+| `$schema` with a newer MINOR on an implemented MAJOR → processed | Versioning | `validation/schema-version/newer-minor-is-processed` | 0 | done |
+| `$schema` alias file vs exact-version file both accepted | Versioning > Schema files and the `$schema` key | `validation/schema-version/alias-file-accepted`, `exact-file-accepted` | 0 | done (validation) |
 
 ## 2.0.0
 
@@ -25,7 +29,7 @@ Status key: **done** = cases exist and pass `npm run check`; **planned** = not w
 | `raw` on bool | not in spec | | 1 | | optional |
 | `amount`: native value and uint argument | Field formats > amount | `formats/amount/container-value-and-argument`, `zero-and-one-wei` | 0 | 91 | done |
 | `tokenAmount`: decimals, trailing zeros, zero, smallest unit | Field formats > tokenAmount | `formats/tokenAmount/token-path-container`, `fractional`, `smallest-unit`, `zero`, `zero-decimals`, `token-path-argument` | 0 | 311 | done |
-| `tokenAmount` `threshold` ≥ with default `Unlimited` and custom `message` | Field formats > tokenAmount | `formats/tokenAmount/threshold/*` (4) | 0 | | done |
+| `tokenAmount` `threshold` with default `Unlimited` and custom `message` (the 2.0.0 text says "above", its examples show the message at the threshold) | Field formats > tokenAmount | `formats/tokenAmount/threshold/*` (4) | 0 | | done |
 | `tokenAmount` `token` constant | Field formats > tokenAmount | `formats/tokenAmount/token-constant` | 0 | | done |
 | `tokenAmount` `nativeCurrencyAddress` string, list, constant path, no match | Field formats > tokenAmount | `formats/tokenAmount/native-currency-address-*` (3) | 1 (plain string) | 21 | done |
 | `tokenAmount` `chainId` / `chainIdPath` | Field formats > tokenAmount | `formats/tokenAmount/chainIdPath`, `chainId-constant` | 0 | 0 | done |
@@ -115,7 +119,7 @@ Status key: **done** = cases exist and pass `npm run check`; **planned** = not w
 
 | Behaviour | Spec section | Cases | Planned | Registry | Status |
 |---|---|---|---|---|---|
-| `owner` shown; absent owner | Metadata section > owner | every rendering case; `metadata/owner/absent` | 0 | | done |
+| `owner` shown | Metadata section > owner | every rendering case | 0 | | done |
 | `constants` | Metadata section > constants | (covered under Paths) | | | done |
 | `enums` | Metadata section > enums | (covered under formats) | | 33 | done |
 | `maps` with `keyPath: @.chainId`; missing key → invalid for this transaction | Metadata section > maps | | 3 | 0 | spec issue: `metadata.maps` is in the text but not in the 2.0.0 schema's metadata object |
@@ -132,22 +136,14 @@ Status key: **done** = cases exist and pass `npm run check`; **planned** = not w
 | include that is itself an including file | Organizing files | every `includes/*` case (two levels) | 0 | | done |
 | unresolvable include → invalid | Organizing files | `validation/includes/missing-file` | 0 | | done (validation) |
 
-### Versioning
-
-| Behaviour | Spec section | Cases | Planned | Registry | Status |
-|---|---|---|---|---|---|
-| `$schema` with a MAJOR the wallet does not implement → invalid | Versioning | `validation/schema-version/major-not-implemented` | 1 (deprecated major 1) | | done (validation) |
-| `$schema` with a newer MINOR on an implemented MAJOR → processed | Versioning | `validation/schema-version/newer-minor-is-processed` | 0 | | done |
-| `$schema` alias file vs exact-version file both accepted | Versioning > Schema files and the `$schema` key | `validation/schema-version/alias-file-accepted`, `exact-file-accepted` | 0 | | done (validation) |
-
 ## Totals
 
 | | Done | Planned | Open | Optional | Spec issue |
 |---|---|---|---|---|---|
-| 2.1.0 | 5 | 0 | 0 | 0 | 0 |
-| 2.0.0 | 105 | 9 | 5 | 8 | 5 |
+| 2.1.0 | 10 | 1 | 0 | 0 | 0 |
+| 2.0.0 | 100 | 8 | 5 | 8 | 5 |
 
-Planned 2.0.0 cases left: `nativeCurrencyAddress` plain string, `interoperableAddressName` with `sources`, `calldata` `selectorPath`, EIP-712 `@.from` and `@.chainId`, `visible: never` placeholder (validation), deprecated major 1 (validation), `encryption` fallback (2, optional).
+Planned 2.0.0 cases left: `nativeCurrencyAddress` plain string, `interoperableAddressName` with `sources`, `calldata` `selectorPath`, EIP-712 `@.from` and `@.chainId`, `visible: never` placeholder (validation), `encryption` fallback (2, optional). Planned 2.1.0 case left: deprecated major 1 (validation).
 
 ## Spec issues to file
 

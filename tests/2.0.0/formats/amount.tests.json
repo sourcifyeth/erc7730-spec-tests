@@ -8,7 +8,7 @@
       "description": "amount on @.value and on a uint256 argument both render in native currency",
       "spec": {
         "section": "Field formats > Integer formats > amount",
-        "quote": "Display as an amount in native currency, using best ticker / magnitude match. 0.19866144 ETH: Field value = 0x2c1c986f1c48000"
+        "quote": "Display as an amount in native currency, using best ticker / magnitude match. Value 0x2c1c986f1c48000 is displayed as 0.19866144 ETH"
       },
       "call": {
         "chainId": 1,

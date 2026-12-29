@@ -16,7 +16,7 @@
       "description": "an address with no trusted name renders as the ERC-55 address",
       "spec": {
         "section": "Field formats > Address > addressName",
-        "quote": "Display address as a trusted name if a trusted source exists, an ERC-55 formatted address otherwise."
+        "quote": "Display address as a trusted name if a trusted source exists, an EIP-55 formatted address otherwise."
       },
       "call": {
         "chainId": 1,

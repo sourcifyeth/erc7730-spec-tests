@@ -1,7 +1,7 @@
 {
   "$schema": "../../../schema/erc7730-tests.schema.json",
-  "$comment": "A rendering case, not a validation case: the descriptor declares a newer MINOR version and must be processed with the 2.0.0 rules.",
-  "specVersion": "2.0.0",
+  "$comment": "A rendering case, not a validation case: the descriptor declares a newer MINOR version and must be processed. The Versioning section is not in the 2.0.0 text, so the case is in this folder.",
+  "specVersion": "2.1.0",
   "descriptor": "../descriptors/newer-minor.json",
   "tests": [
     {
