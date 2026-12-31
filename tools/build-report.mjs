@@ -6,11 +6,13 @@
 //     [--run-id <id> --run-url <url>] [--suite-commit <sha>]
 //
 // <results dir> holds one directory per implementation id; each holds the files
-// that tools/run-suite.mjs wrote (one per test file, '/' replaced by '__').
+// that tools/run-suite.mjs wrote (one per test file, '/' replaced by '__') and,
+// optionally, source.json: { "repository": "owner/name", "commit": "<sha>" }.
 
 import { readFileSync, readdirSync, statSync, mkdirSync, writeFileSync, existsSync } from 'node:fs';
 import { join, relative, resolve, dirname } from 'node:path';
 import { execSync } from 'node:child_process';
+import { buildSummary, comparable, levelOf, resultEntry } from './lib/report.mjs';
 
 const root = resolve(dirname(new URL(import.meta.url).pathname), '..');
 const args = process.argv.slice(2);
@@ -55,6 +57,7 @@ for (const id of readdirSync(resultsDir).sort()) {
   let runner = null;
   let implementation = null;
   let specVersions = null;
+  let source = null;
   for (const name of readdirSync(dir)) {
     if (name.endsWith('.tests.json')) {
       try {
@@ -66,20 +69,20 @@ for (const id of readdirSync(resultsDir).sort()) {
       } catch (e) {
         files[name] = { error: `results file is not JSON: ${e.message}` };
       }
+    } else if (name === 'source.json') {
+      try {
+        const r = JSON.parse(readFileSync(join(dir, name), 'utf8'));
+        if (typeof r.repository === 'string' && typeof r.commit === 'string') source = { repository: r.repository, commit: r.commit };
+      } catch {
+        source = null;
+      }
     } else if (name.endsWith('.missing')) {
       files[name.replace(/\.missing$/, '')] = { error: readFileSync(join(dir, name), 'utf8').trim() };
     }
   }
-  implementations.push({ id, runner, implementation, specVersions });
+  implementations.push({ id, runner, implementation, specVersions, source });
   resultsByImpl[id] = files;
 }
-
-const summary = {};
-const bump = (impl, version, status) => {
-  const s = ((summary[impl] ??= {})[version] ??= { pass: 0, fail: 0, error: 0, skipped: 0, total: 0 });
-  s[status] = (s[status] ?? 0) + 1;
-  s.total++;
-};
 
 const files = [];
 for (const file of walk(join(root, 'tests'))) {
@@ -92,18 +95,9 @@ for (const file of walk(join(root, 'tests'))) {
     const results = {};
     for (const impl of implementations) {
       const r = resultsByImpl[impl.id][key];
-      let entry;
-      if (!r) entry = { status: 'error', message: 'no results file for this test file' };
-      else if (r.error) entry = { status: 'error', message: r.error };
-      else {
-        const found = (r.cases ?? []).find((c) => (c.id && c.id === t.id) || (!c.id && c.description === t.description));
-        entry = found
-          ? { status: found.status, rendered: found.rendered, message: found.message, warnings: found.warnings, durationMs: found.durationMs }
-          : { status: 'error', message: 'runner wrote no entry for this case' };
-      }
-      for (const k of Object.keys(entry)) if (entry[k] === undefined) delete entry[k];
-      results[impl.id] = entry;
-      bump(impl.id, specVersion, entry.status);
+      if (!r) results[impl.id] = { status: 'error', message: 'no results file for this test file' };
+      else if (r.error) results[impl.id] = { status: 'error', message: r.error };
+      else results[impl.id] = resultEntry((r.cases ?? []).find((c) => (c.id && c.id === t.id) || (!c.id && c.description === t.description)));
     }
     return { ...rest, results };
   });
@@ -111,6 +105,7 @@ for (const file of walk(join(root, 'tests'))) {
     path: rel,
     specVersion,
     group,
+    level: levelOf(group),
     kind: doc.kind ?? 'rendering',
     descriptor: doc.descriptor ? relative(root, resolve(dirname(file), doc.descriptor)) : null,
     comment: doc.$comment ?? null,
@@ -118,6 +113,8 @@ for (const file of walk(join(root, 'tests'))) {
     cases,
   });
 }
+
+const summary = buildSummary(meta.versions, implementations, files);
 
 const report = {
   schemaVersion: 1,
@@ -131,36 +128,64 @@ const report = {
 };
 
 mkdirSync(outDir, { recursive: true });
-writeFileSync(join(outDir, 'latest.json'), JSON.stringify(report, null, 2) + '\n');
-if (runId) {
-  mkdirSync(join(outDir, 'runs'), { recursive: true });
-  writeFileSync(join(outDir, 'runs', `${runId}.json`), JSON.stringify(report, null, 2) + '\n');
+
+// A run with the same results as the newest report writes no new report.
+const latestPath = join(outDir, 'latest.json');
+let changed = true;
+if (existsSync(latestPath)) {
+  try {
+    changed = comparable(JSON.parse(readFileSync(latestPath, 'utf8'))) !== comparable(report);
+  } catch {
+    changed = true;
+  }
+}
+if (changed) {
+  writeFileSync(latestPath, JSON.stringify(report, null, 2) + '\n');
+  if (runId) {
+    mkdirSync(join(outDir, 'runs'), { recursive: true });
+    writeFileSync(join(outDir, 'runs', `${runId}.json`), JSON.stringify(report, null, 2) + '\n');
+  }
 }
 
-// index.json: newest first, deduplicated by run id.
-const indexPath = join(outDir, 'index.json');
-const index = existsSync(indexPath) ? JSON.parse(readFileSync(indexPath, 'utf8')) : { runs: [] };
+// index.json: the last run, and the runs that have a report, newest first.
 if (runId) {
-  index.runs = [{ id: Number(runId), url: runUrl ?? null, generatedAt: report.generatedAt, suiteCommit }, ...index.runs.filter((r) => r.id !== Number(runId))];
-  writeFileSync(indexPath, JSON.stringify(index, null, 2) + '\n');
+  const indexPath = join(outDir, 'index.json');
+  let index = { runs: [] };
+  if (existsSync(indexPath)) {
+    try {
+      index = JSON.parse(readFileSync(indexPath, 'utf8'));
+    } catch {
+      index = { runs: [] };
+    }
+  }
+  const id = Number(runId);
+  const runs = Array.isArray(index.runs) ? index.runs.filter((r) => r.id !== id) : [];
+  if (changed) runs.unshift({ id, url: runUrl ?? null, generatedAt: report.generatedAt, suiteCommit, summary });
+  const lastRun = { id, url: runUrl ?? null, generatedAt: report.generatedAt, suiteCommit, changed };
+  writeFileSync(indexPath, JSON.stringify({ lastRun, runs }, null, 2) + '\n');
 }
 
-// Badges, shields.io endpoint format. Skips count as not passing.
+// Badges, shields.io endpoint format. Only the required cases count. Skips count as not passing.
 const color = (pct) => (pct >= 100 ? '2ea043' : pct >= 90 ? '7cb342' : pct >= 70 ? 'dbab09' : 'cf222e');
 for (const impl of implementations) {
   const dir = join(outDir, 'badges', impl.id);
   mkdirSync(dir, { recursive: true });
   const full = [];
-  for (const [version, s] of Object.entries(summary[impl.id] ?? {})) {
+  for (const [version, s] of Object.entries(summary[impl.id])) {
     const pct = s.total === 0 ? 0 : Math.floor((100 * s.pass) / s.total);
-    if (pct === 100) full.push(version);
-    writeFileSync(join(dir, `${version}.json`), JSON.stringify({ schemaVersion: 1, label: `ERC-7730 ${version}`, message: `${pct}% passing`, color: color(pct) }) + '\n');
+    if (s.claimed && s.total > 0 && s.pass === s.total) full.push(version);
+    const badge = s.claimed
+      ? { schemaVersion: 1, label: `ERC-7730 ${version}`, message: `${pct}% passing`, color: color(pct) }
+      : { schemaVersion: 1, label: `ERC-7730 ${version}`, message: 'not claimed', color: '9f9f9f' };
+    writeFileSync(join(dir, `${version}.json`), JSON.stringify(badge) + '\n');
   }
   writeFileSync(join(dir, 'versions.json'), JSON.stringify({ schemaVersion: 1, label: 'ERC-7730 versions', message: full.length ? full.join(', ') : 'none', color: full.length ? '2ea043' : 'cf222e' }) + '\n');
 }
 
 for (const impl of implementations) {
-  const rows = Object.entries(summary[impl.id] ?? {}).map(([v, s]) => `${v}: ${s.pass}/${s.total} pass, ${s.fail} fail, ${s.error} error, ${s.skipped} skipped`);
+  const rows = Object.entries(summary[impl.id]).map(
+    ([v, s]) => `${v}${s.claimed ? '' : ' (not claimed)'}: ${s.pass}/${s.total} pass, ${s.fail} fail, ${s.error} error, ${s.skipped} skipped; optional ${s.optional.pass}/${s.optional.total}`,
+  );
   console.log(`${impl.id} (${impl.implementation ?? 'unknown'})\n  ${rows.join('\n  ')}`);
 }
-console.log(`wrote ${join(outDir, 'latest.json')}`);
+console.log(changed ? `wrote ${latestPath}` : `results did not change, kept ${latestPath}`);

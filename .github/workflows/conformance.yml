@@ -41,6 +41,12 @@ jobs:
         run: npm ci && npm run build
       - name: Run the suite
         run: node tools/run-suite.mjs --out results/sourcify --cmd 'node runner/dist/cli.js {file} --output {out}'
+      - name: Record the runner commit
+        run: |
+          printf '{ "repository": "%s", "commit": "%s" }\n' "$REPOSITORY" "$(git -C runner rev-parse HEAD)" > "results/$ID/source.json"
+        env:
+          ID: sourcify
+          REPOSITORY: sourcifyeth/clear-signing-test-runner
       - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5
         with:
           name: results-sourcify
@@ -69,6 +75,12 @@ jobs:
         run: cargo install --path crates/cs-test --locked
       - name: Run the suite
         run: node tools/run-suite.mjs --out results/rust --cmd 'cs-test run {file} --registry {descriptors} --output {out}'
+      - name: Record the runner commit
+        run: |
+          printf '{ "repository": "%s", "commit": "%s" }\n' "$REPOSITORY" "$(git -C runner rev-parse HEAD)" > "results/$ID/source.json"
+        env:
+          ID: rust
+          REPOSITORY: llbartekll/clear-signing
       - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5
         with:
           name: results-rust

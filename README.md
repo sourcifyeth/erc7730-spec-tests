@@ -97,9 +97,9 @@ A runner reports one of four statuses per case: `pass`, `fail`, `error`, `skippe
 
 ## The conformance report
 
-A workflow ([`conformance.yml`](.github/workflows/conformance.yml)) runs every known implementation over the whole suite each night, on every push to `main` that touches the tests, and on request. It builds one `report.json` with [`tools/build-report.mjs`](tools/build-report.mjs) and commits it to the `reports` branch, with one badge file per implementation and spec version. The format is in [`docs/report-format.md`](docs/report-format.md). The viewer that shows the report lives in [`sourcifyeth/erc7730-spec-tests-report`](https://github.com/sourcifyeth/erc7730-spec-tests-report).
+A workflow ([`conformance.yml`](.github/workflows/conformance.yml)) runs every known implementation over the whole suite each night, on every push to `main` that touches the tests, and on request. It builds one report with [`tools/build-report.mjs`](tools/build-report.mjs) and commits it to the `reports` branch, with one badge file per implementation and spec version. A spec version counts its own folder and the folders of the older versions. The cases of `optional/` are counted apart and are not in the badge. The format is in [`docs/report-format.md`](docs/report-format.md). The viewer that shows the report lives in [`sourcifyeth/erc7730-spec-tests-report`](https://github.com/sourcifyeth/erc7730-spec-tests-report).
 
-To add an implementation, add a job to the workflow that builds its runner and calls `tools/run-suite.mjs` with the runner's command line. The job's artifact name, `results-<id>`, becomes the implementation id in the report.
+To add an implementation, add a job to the workflow that builds its runner and calls `tools/run-suite.mjs` with the runner's command line. The job's artifact name, `results-<id>`, becomes the implementation id in the report. The job also writes `source.json` with the repository and the commit of the runner into its results directory.
 
 To build a report locally:
 
