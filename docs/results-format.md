@@ -38,7 +38,7 @@ A runner reads one test file, renders every case with the implementation under t
 |---|---|---|
 | `runner` | yes | Identifier of the runner program |
 | `implementation` | yes | The implementation under test, `package@version` |
-| `specVersions` | suite addition | The spec versions the implementation claims. The report uses it to decide which folders count. |
+| `specVersions` | suite addition | The spec versions the implementation claims, e.g. `["2.0.0", "2.1.0"]`. The report marks each other version as not claimed and gives it no percentage. A runner that leaves the key out claims every version. |
 | `cases[].id` | suite addition | Copied from the case. Registry fixtures have no id; there `description` is the key. |
 | `cases[].description` | yes | Copied verbatim |
 | `cases[].status` | yes | `pass`, `fail`, `error` or `skipped` |

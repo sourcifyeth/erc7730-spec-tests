@@ -9,6 +9,7 @@
   },
   "scripts": {
     "check": "node tools/check.mjs",
+    "test": "node --test tools/lib/report.test.mjs",
     "encode": "node tools/encode-call.mjs"
   },
   "license": "CC0-1.0",
