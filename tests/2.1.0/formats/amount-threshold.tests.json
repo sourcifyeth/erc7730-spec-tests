@@ -1,15 +1,22 @@
 {
   "$schema": "../../../schema/erc7730-tests.schema.json",
-  "$comment": "Everything 2.1.0 adds over 2.0.0: the amount format gains threshold and message, with the same 'greater than or equal' rule as tokenAmount and the default message 'All'.",
+  "$comment": "Everything 2.1.0 adds over 2.0.0: the amount format gains threshold and message, with the same 'greater than or equal' rule as tokenAmount and the default message 'All'. At or above the threshold the wallet shows the message with the native ticker of the chain, and the message alone when it does not know the ticker. Tickers follow the chain list at chainid.network: 137 is POL, 56 is BNB.",
   "specVersion": "2.1.0",
   "descriptor": "../descriptors/amount-threshold.json",
+  "dataProvider": {
+    "chainNames": {
+      "1": "Ethereum Mainnet",
+      "56": "BNB Smart Chain Mainnet",
+      "137": "Polygon Mainnet"
+    }
+  },
   "tests": [
     {
       "id": "formats/amount/threshold/below-renders-amount",
       "description": "native value below the threshold renders as an amount",
       "spec": {
         "section": "Field formats > Integer formats > amount",
-        "quote": "If value is greater than or equal to the optional threshold, display message instead."
+        "quote": "If value is greater than or equal to the optional threshold, display message with ticker instead."
       },
       "call": {
         "chainId": 1,
@@ -34,7 +41,7 @@
     },
     {
       "id": "formats/amount/threshold/equal-renders-default-message",
-      "description": "native value equal to the threshold renders the default message All",
+      "description": "native value equal to the threshold renders the default message All with the ticker ETH",
       "spec": {
         "section": "Field formats > Integer formats > amount",
         "quote": "message to display when the field value is greater than or equal to threshold. Optional, defaults to \"All\""
@@ -55,14 +62,14 @@
         "fields": [
           {
             "label": "Amount",
-            "value": "All"
+            "value": "All ETH"
           }
         ]
       }
     },
     {
       "id": "formats/amount/threshold/above-renders-custom-message",
-      "description": "argument above the threshold renders the custom message",
+      "description": "argument above the threshold renders the custom message with the ticker ETH",
       "spec": {
         "section": "Field formats > Integer formats > amount",
         "quote": "integer value. If the field value is greater than or equal to it, the wallet displays message instead of the amount."
@@ -82,14 +89,14 @@
         "fields": [
           {
             "label": "Amount",
-            "value": "Everything"
+            "value": "Everything ETH"
           }
         ]
       }
     },
     {
       "id": "formats/amount/threshold/equal-renders-custom-message",
-      "description": "argument equal to the threshold renders the custom message",
+      "description": "argument equal to the threshold renders the custom message with the ticker ETH",
       "spec": {
         "section": "Field formats > Integer formats > amount",
         "quote": "integer value. If the field value is greater than or equal to it, the wallet displays message instead of the amount."
@@ -109,7 +116,7 @@
         "fields": [
           {
             "label": "Amount",
-            "value": "Everything"
+            "value": "Everything ETH"
           }
         ]
       }
@@ -137,6 +144,143 @@
           {
             "label": "Amount",
             "value": "0.999999999999999999 ETH"
+          }
+        ]
+      }
+    },
+    {
+      "id": "formats/amount/threshold/polygon-below-renders-amount",
+      "description": "on Polygon (chain 137, ticker POL), an argument below the threshold renders as an amount in POL",
+      "spec": {
+        "section": "Field formats > Integer formats > amount",
+        "quote": "Display as an amount in native currency, using best ticker / magnitude match."
+      },
+      "call": {
+        "chainId": 137,
+        "to": "0x7730000000000000000000000000000000000210",
+        "function": "withdraw(uint256 amount)",
+        "args": [
+          "500000000000000000"
+        ]
+      },
+      "rawTx": "0x02f84d818980843b9aca00843b9aca00830f424094773000000000000000000000000000000000021080a42e1a7d4d00000000000000000000000000000000000000000000000006f05b59d3b20000c0",
+      "expected": {
+        "intent": "Withdraw",
+        "owner": "Spec Tests",
+        "fields": [
+          {
+            "label": "Amount",
+            "value": "0.5 POL"
+          }
+        ]
+      }
+    },
+    {
+      "id": "formats/amount/threshold/polygon-above-renders-custom-message-with-ticker",
+      "description": "on Polygon (chain 137, ticker POL), an argument above the threshold renders the custom message with the ticker POL",
+      "spec": {
+        "section": "Field formats > Integer formats > amount",
+        "quote": "If value is greater than or equal to the optional threshold, display message with ticker instead."
+      },
+      "call": {
+        "chainId": 137,
+        "to": "0x7730000000000000000000000000000000000210",
+        "function": "withdraw(uint256 amount)",
+        "args": [
+          "2000000000000000000"
+        ]
+      },
+      "rawTx": "0x02f84d818980843b9aca00843b9aca00830f424094773000000000000000000000000000000000021080a42e1a7d4d0000000000000000000000000000000000000000000000001bc16d674ec80000c0",
+      "expected": {
+        "intent": "Withdraw",
+        "owner": "Spec Tests",
+        "fields": [
+          {
+            "label": "Amount",
+            "value": "Everything POL"
+          }
+        ]
+      }
+    },
+    {
+      "id": "formats/amount/threshold/bnb-below-renders-amount",
+      "description": "on BNB Smart Chain (chain 56, ticker BNB), a native value below the threshold renders as an amount in BNB",
+      "spec": {
+        "section": "Field formats > Integer formats > amount",
+        "quote": "Display as an amount in native currency, using best ticker / magnitude match."
+      },
+      "call": {
+        "chainId": 56,
+        "to": "0x7730000000000000000000000000000000000210",
+        "value": "1500000000000000000",
+        "function": "stake(uint256 shares)",
+        "args": [
+          "1"
+        ]
+      },
+      "rawTx": "0x02f8543880843b9aca00843b9aca00830f42409477300000000000000000000000000000000002108814d1120d7b160000a4a694fc3a0000000000000000000000000000000000000000000000000000000000000001c0",
+      "expected": {
+        "intent": "Stake",
+        "owner": "Spec Tests",
+        "fields": [
+          {
+            "label": "Amount",
+            "value": "1.5 BNB"
+          }
+        ]
+      }
+    },
+    {
+      "id": "formats/amount/threshold/bnb-equal-renders-default-message-with-ticker",
+      "description": "on BNB Smart Chain (chain 56, ticker BNB), a native value equal to the threshold renders the default message All with the ticker BNB",
+      "spec": {
+        "section": "Field formats > Integer formats > amount",
+        "quote": "If value is greater than or equal to the optional threshold, display message with ticker instead."
+      },
+      "call": {
+        "chainId": 56,
+        "to": "0x7730000000000000000000000000000000000210",
+        "value": "0xffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+        "function": "stake(uint256 shares)",
+        "args": [
+          "1"
+        ]
+      },
+      "rawTx": "0x02f86c3880843b9aca00843b9aca00830f4240947730000000000000000000000000000000000210a0ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffa4a694fc3a0000000000000000000000000000000000000000000000000000000000000001c0",
+      "expected": {
+        "intent": "Stake",
+        "owner": "Spec Tests",
+        "fields": [
+          {
+            "label": "Amount",
+            "value": "All BNB"
+          }
+        ]
+      }
+    },
+    {
+      "id": "formats/amount/threshold/unknown-chain-renders-message-alone",
+      "description": "on chain 77307730, which is in no chain list, an argument above the threshold renders the custom message with no ticker",
+      "spec": {
+        "section": "Field formats > Integer formats > amount",
+        "quote": "If the wallet does not know the ticker, display message alone."
+      },
+      "call": {
+        "chainId": 77307730,
+        "to": "0x7730000000000000000000000000000000000210",
+        "function": "withdraw(uint256 amount)",
+        "args": [
+          "2000000000000000000"
+        ]
+      },
+      "rawTx": "0x02f85084049b9f5280843b9aca00843b9aca00830f424094773000000000000000000000000000000000021080a42e1a7d4d0000000000000000000000000000000000000000000000001bc16d674ec80000c0",
+      "expected": {
+        "intent": "Withdraw",
+        "owner": "Spec Tests",
+        "fields": [
+          {
+            "label": "Amount",
+            "value": "Everything"
           }
         ]
       }

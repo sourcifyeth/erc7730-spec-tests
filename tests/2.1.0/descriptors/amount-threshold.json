@@ -1,10 +1,15 @@
 {
   "$schema": "../../../schema/spec/erc7730-v2.1.0.schema.json",
-  "$comment": "2.1.0 adds threshold and message to the amount format. One function reads the native value of the transaction, one reads a uint256 argument with a custom message.",
+  "$comment": "2.1.0 adds threshold and message to the amount format. One function reads the native value of the transaction, one reads a uint256 argument with a custom message. The deployments on Polygon (137, POL) and BNB Smart Chain (56, BNB) test that the ticker comes from the chain. Chain 77307730 is in no chain list, so a wallet does not know its ticker.",
   "context": {
     "$id": "Spec Tests: amount threshold",
     "contract": {
-      "deployments": [{ "chainId": 1, "address": "0x7730000000000000000000000000000000000210" }]
+      "deployments": [
+        { "chainId": 1, "address": "0x7730000000000000000000000000000000000210" },
+        { "chainId": 137, "address": "0x7730000000000000000000000000000000000210" },
+        { "chainId": 56, "address": "0x7730000000000000000000000000000000000210" },
+        { "chainId": 77307730, "address": "0x7730000000000000000000000000000000000210" }
+      ]
     }
   },
   "metadata": {

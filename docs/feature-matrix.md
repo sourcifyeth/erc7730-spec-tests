@@ -2,7 +2,7 @@
 
 Every behaviour the ERC-7730 text requires, and the cases that cover it. One row per behaviour. The `Cases` column lists case ids that exist; `Planned` is the number still to write. `Registry` is how many of the 1,000-odd registry descriptors use the feature as of 2026-10-08: a zero there means no implementation has been exercised on it by registry tests, so the suite is the only coverage.
 
-The spec text used is the ERC at the commit that its "Released versions" table names: `2528d6a` for 2.0.0. The table has no commit for 2.1.0 yet, so 2.1.0 uses the text at `00bdbc95` (2026-10-29), the last commit that changed the 2.1.0 schema file. The schema files are the current exact-version files of the ERC. A case whose behaviour is only in the later text is in the 2.1.0 folder. Section names are the headings of `ERCS/erc-7730.md`.
+The spec text used is the ERC at the commit that its "Released versions" table names: `2528d6a` for 2.0.0. The table has no commit for 2.1.0 yet, so 2.1.0 uses the text at `00bdbc95` (2026-10-29), the last commit that changed the 2.1.0 schema file. The schema files are the current exact-version files of the ERC. A case whose behaviour is only in the later text is in the 2.1.0 folder. The `amount` threshold cases follow the rule "display `message` with ticker instead" of [ethereum/ERCs#2289](https://github.com/ethereum/ERCs/pull/2289), which is not merged yet. Section names are the headings of `ERCS/erc-7730.md`.
 
 Status key: **done** = cases exist and pass `npm run check`; **planned** = not written; **open** = blocked on a rendering convention (see [`rendering-conventions.md`](rendering-conventions.md)); **spec issue** = the text and the schema disagree, so the behaviour cannot be required until the spec is fixed.
 
@@ -10,7 +10,7 @@ Status key: **done** = cases exist and pass `npm run check`; **planned** = not w
 
 | Behaviour | Spec section | Cases | Planned | Status |
 |---|---|---|---|---|
-| `amount` with `threshold`: value ≥ threshold shows `message`, default `All` | Field formats > amount | `formats/amount/threshold/*` (5) | 0 | done |
+| `amount` with `threshold`: value ≥ threshold shows `message` with the native ticker, default `All`; the message alone when the ticker is unknown | Field formats > amount | `formats/amount/threshold/*` (10: chain 1, Polygon 137, BNB Smart Chain 56, an unknown chain) | 0 | done |
 | absent `owner` (mandatory in the 2.0.0 text, optional in this text) | Metadata section > owner | `metadata/owner/absent` | 0 | done |
 | `$schema` with a MAJOR the wallet does not implement → invalid | Versioning | `validation/schema-version/major-not-implemented` | 1 (deprecated major 1) | done (validation) |
 | `$schema` with a newer MINOR on an implemented MAJOR → processed | Versioning | `validation/schema-version/newer-minor-is-processed` | 0 | done |
@@ -140,7 +140,7 @@ Status key: **done** = cases exist and pass `npm run check`; **planned** = not w
 
 | | Done | Planned | Open | Optional | Spec issue |
 |---|---|---|---|---|---|
-| 2.1.0 | 10 | 1 | 0 | 0 | 0 |
+| 2.1.0 | 15 | 1 | 0 | 0 | 0 |
 | 2.0.0 | 100 | 9 | 5 | 8 | 4 |
 
 Planned 2.0.0 cases left: `nativeCurrencyAddress` plain string, `interoperableAddressName` with `sources`, `calldata` `selectorPath`, EIP-712 `@.from` and `@.chainId`, `visible: never` placeholder (validation), `encryption` fallback (2, optional). Planned 2.1.0 case left: deprecated major 1 (validation).

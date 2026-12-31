@@ -19,7 +19,7 @@ Every rule here is a candidate for the spec text. When one moves into the spec, 
 | `raw` on `bytes`/`bytesN` | `0x` + lower-case hex, `0x123456789a` | spec example shows hex without prefix; registry files use the `0x` prefix. **Open**: prefix or not. The suite uses the prefix until decided. |
 | `raw` on `string` | the UTF-8 string | spec |
 | `raw` on `bool` | `true` / `false` | registry |
-| `amount` | `<number> <native ticker>`, `0.19866144 ETH`; at or above `threshold` (2.1.0): `<message>`, default `All` | spec examples |
+| `amount` | `<number> <native ticker>`, `0.19866144 ETH`; at or above `threshold` (2.1.0): `<message> <native ticker>`, default message `All`, `All ETH`; native ticker unknown: `<message>` alone | spec examples |
 | `tokenAmount` | `<number> <symbol>`, `1 DAI`; at or above `threshold`: `<message> <symbol>`, default message `Unlimited`; token in `nativeCurrencyAddress`: native ticker, `0.002 ETH` | spec examples |
 | `tokenAmount`, token unknown | plain integer, `1000000` | spec: "SHOULD display the raw value instead with an 'Unknown token' warning"; `optional/` only |
 | `tokenTicker` | `<symbol>` | spec |
@@ -35,7 +35,7 @@ Every rule here is a candidate for the spec text. When one moves into the spec, 
 | `calldata`, descriptor found | a nested rendered output object, not a string | registry results contract |
 | `calldata`, no descriptor | **Open.** Spec: "MAY display a hash". Registry: the raw hex. `optional/` only. | |
 
-Native tickers come from the chain id. The suite uses chain 1 (`ETH`) unless a case is about another chain; then `dataProvider.chainNames` carries the name and the case states the ticker in its description.
+Native tickers come from the chain id. The suite uses chain 1 (`ETH`) unless a case is about another chain; then `dataProvider.chainNames` carries the name and the case states the ticker in its description. The expected ticker is the `nativeCurrency.symbol` of the chain list at [chainid.network](https://chainid.network/chains_mini.json), for example `POL` for chain 137 and `BNB` for chain 56. A case about an unknown ticker uses chain 77307730, which is in no chain list.
 
 ## Intent, owner, labels
 
