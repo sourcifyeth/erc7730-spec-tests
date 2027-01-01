@@ -1,10 +1,10 @@
 {
   "lastRun": {
-    "id": 52981616075,
-    "url": "https://github.com/sourcifyeth/erc7730-spec-tests/actions/runs/52981616075",
-    "generatedAt": "2026-12-31T14:28:36.627Z",
+    "id": 53117421262,
+    "url": "https://github.com/sourcifyeth/erc7730-spec-tests/actions/runs/53117421262",
+    "generatedAt": "2027-01-01T09:10:48.082Z",
     "suiteCommit": "eefa00f80de37704f1a53c8442324aab6dd9bc5c",
-    "changed": true
+    "changed": false
   },
   "runs": [
     {
